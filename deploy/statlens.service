@@ -1,0 +1,39 @@
+[Unit]
+Description=StatLens stats server (private Hypixel stats cache for StatLens overlays)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=statlens
+Group=statlens
+# HYPIXEL_API_KEY lives here (root-only file, read by systemd before dropping privileges).
+EnvironmentFile=-/etc/statlens/server.env
+Environment=STATLENS_BIND=127.0.0.1:8787
+Environment=STATLENS_DATA_DIR=/var/lib/statlens
+Environment=STATLENS_TOKENS=/etc/statlens/tokens/tokens
+ExecStart=/usr/local/bin/statlens-server
+Restart=on-failure
+RestartSec=5
+
+StateDirectory=statlens
+# Small footprint: this box also runs Minecraft servers.
+MemoryMax=128M
+CPUQuota=50%
+Nice=10
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadOnlyPaths=/etc/statlens
+
+[Install]
+WantedBy=multi-user.target

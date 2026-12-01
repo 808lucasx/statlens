@@ -1,0 +1,42 @@
+[workspace]
+members = [".", "crates/api", "server"]
+resolver = "3"
+
+[package]
+name = "statlens"
+version = "0.3.0"
+edition = "2024"
+authors = ["Lukas"]
+description = "A free, non-monetized player statistics overlay for the Hypixel server. Not affiliated with or endorsed by Hypixel or Mojang."
+publish = false
+
+[dependencies]
+statlens-api = { path = "crates/api" }
+
+# Renderer: glow backend only (no wgpu/naga), persistence for window/settings storage.
+eframe = { version = "0.37.0", default-features = false, features = [
+    "default_fonts",
+    "glow",
+    "persistence",
+    "clipboard",
+    "system_fonts",
+] }
+global-hotkey = "0.10.0"
+
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Blocking HTTP on rustls; avoids the tokio/hyper/HTTP-3 stack reqwest would pull in.
+ureq = { version = "2.12", features = ["json"] }
+
+dotenvy = "0.15.7"
+keyring = { version = "3", features = ["windows-native", "apple-native"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Dependencies precompiled with optimizations so debug builds stay responsive.
+[profile.dev.package."*"]
+opt-level = 3

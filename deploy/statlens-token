@@ -1,0 +1,16 @@
+#!/bin/sh
+# Manage access tokens for friends' overlays.
+# Usage: statlens-token add NAME | list | revoke NAME
+# Changes apply immediately (the server re-reads the tokens file when it changes).
+set -eu
+
+case "${1:-}" in
+    add) cmd=add-token ;;
+    list) cmd=list-tokens ;;
+    revoke) cmd=revoke-token ;;
+    *) echo "usage: statlens-token add NAME | list | revoke NAME" >&2; exit 2 ;;
+esac
+shift
+
+exec runuser -u statlens -- env STATLENS_TOKENS=/etc/statlens/tokens/tokens \
+    /usr/local/bin/statlens-server "$cmd" "$@"

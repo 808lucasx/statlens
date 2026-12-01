@@ -1,0 +1,13 @@
+[package]
+name = "statlens-api"
+version = "0.3.0"
+edition = "2024"
+description = "Hypixel / Mojang API access shared by the StatLens overlay and server."
+publish = false
+
+[dependencies]
+# Blocking HTTP on rustls; avoids the tokio/hyper stack.
+ureq = { version = "2.12", features = ["json"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"

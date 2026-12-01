@@ -1,0 +1,27 @@
+#!/bin/sh
+# Sets (or replaces) the server's Hypixel API key and restarts StatLens.
+# Usage: statlens-set-key            (prompts, input hidden)
+#        echo KEY | statlens-set-key
+set -eu
+
+if [ -t 0 ]; then
+    printf 'Hypixel API key: '
+    stty -echo
+    read -r KEY
+    stty echo
+    echo
+else
+    read -r KEY
+fi
+
+KEY=$(printf '%s' "$KEY" | tr -d '[:space:]')
+case "$KEY" in
+    ????????-????-????-????-????????????) ;;
+    *) echo "That doesn't look like a Hypixel API key (expected a UUID)." >&2; exit 1 ;;
+esac
+
+umask 077
+printf 'HYPIXEL_API_KEY=%s\n' "$KEY" > /etc/statlens/server.env
+chmod 600 /etc/statlens/server.env
+systemctl restart statlens
+echo "Key saved. StatLens restarted."

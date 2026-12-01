@@ -1,0 +1,16 @@
+[package]
+name = "statlens-server"
+version = "0.3.0"
+edition = "2024"
+description = "Private StatLens stats server: holds the Hypixel key and serves cached Bed Wars stats to a few trusted overlays."
+publish = false
+
+[dependencies]
+statlens-api = { path = "../crates/api" }
+tiny_http = "0.12"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+ureq = "2.12"
+
+# Release profile settings live in the workspace root. When building on the VPS, low-memory
+# settings are passed as CARGO_PROFILE_RELEASE_* environment variables (see deploy/README.md).
